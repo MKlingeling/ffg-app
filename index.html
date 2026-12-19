@@ -264,7 +264,7 @@ function viewHome(B){const L=Object.values(B),up=upcoming();
   h+='<div class="section">Verwalten</div><div class="tiles">'+
     tile('sessions',IC.cal,'Alle Termine',up.length+' kommende'+(noBook?' · '+noBook+' ohne Platz':''),0)+
     tile('players',IC.users,'Spieler*innen',TK.players.length+' im Team',0)+
-    tile('remind',IC.bell,'Erinnerungen',od + 'offene Zahlungen',od)+
+    tile('remind',IC.bell,'Erinnerungen','Zahlungen'+od,od)+
     tile('settings',IC.gear,'Einstellungen','Allg., Vorlagen, Backup',0)+
     '</div>';
   return h}
