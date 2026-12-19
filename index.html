@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f172a">
+<title>FFG-Verwaltung</title>
+<style>
+:root{--bg:#f3f5f8;--card:#ffffff;--text:#0f172a;--muted:#64748b;--pri:#0f766e;--pri-dark:#0b5e58;--pri-soft:#e6f4f2;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--wa:#1f9f56;--line:#e2e8f0;--dark:#0f172a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+header.top{position:sticky;top:0;z-index:20;background:var(--dark);color:#fff;padding:max(10px,env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px;min-height:56px;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+header.top h1{margin:0;font-size:16px;font-weight:600;letter-spacing:.005em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.back{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+main{padding:20px 16px 80px;max-width:760px;margin:0 auto}
+h2{font-size:15px;font-weight:600;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:12px}
+.neg{color:var(--bad);font-weight:600}
+.pos{color:var(--ok);font-weight:600}
+.big{font-size:20px;font-weight:700}
+.section{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin:22px 2px 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;font:inherit;font-weight:600;font-size:14px;background:#fff;color:var(--text);cursor:pointer;min-height:42px;text-align:center;transition:background .15s ease,border-color .15s ease,box-shadow .15s ease}
+.btn:hover{background:#f8fafc}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--pri-dark)}
+.btn.sec{background:#fff;color:var(--text);border-color:var(--line)}
+.btn.ok{background:#166534;border-color:#166534;color:#fff}
+.btn.bad{background:#fff;color:var(--bad);border-color:#f3c4c4}
+.btn.bad:hover{background:#fef2f2}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.btn.wa:hover{background:#178246}
+.btn.sm{padding:6px 10px;font-size:13px;min-height:34px}
+.block{display:flex;width:100%;margin-top:10px}
+.btnrow{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.link{background:none;border:0;color:var(--pri);font:inherit;font-size:14px;font-weight:600;padding:4px 0;cursor:pointer;white-space:nowrap}
+.link:hover{text-decoration:underline}
+.link.bad{color:var(--bad)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:118px;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;text-align:left;font:inherit;color:var(--text);box-shadow:0 1px 2px rgba(15,23,42,.04);cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease,transform .1s ease}
+.tile:hover{border-color:#cbd5e1;box-shadow:0 4px 12px rgba(15,23,42,.07)}
+.tile:active{transform:scale(.99)}
+.tile .ic{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:var(--pri-soft);color:var(--pri);margin-bottom:auto}
+.tile .tt{display:block;font-weight:600;font-size:14px;margin-top:14px}
+.tile .sub{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.tile .dot{position:absolute;top:12px;right:12px;background:var(--bad);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700}
+.tile.hero{background:var(--pri);border-color:var(--pri);color:#fff}
+.tile.hero .ic{background:rgba(255,255,255,.16);color:#fff}
+.tile.hero .sub{color:rgba(255,255,255,.82)}
+.next{background:var(--pri);color:#fff;border-radius:12px;padding:18px;margin-bottom:4px;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+.next .nl{font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.next .nd{font-size:19px;font-weight:700;margin:4px 0}
+.next .nm{font-size:14px;margin-top:6px;opacity:.9}
+.item{display:flex;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:8px;font:inherit;color:var(--text);cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.04);transition:border-color .15s ease}
+.item:hover{border-color:#cbd5e1}
+.item.past{opacity:.62}
+.item-main{flex:1;min-width:0}
+.item-t{font-weight:600}
+.item-s{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{font-size:22px;color:#94a3b8;margin-left:8px}
+.badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-ok{background:#dcfce7;color:#166534}
+.b-warn{background:#fef3c7;color:#92400e}
+.b-bad{background:#fee2e2;color:#991b1b}
+.b-mut{background:#f1f5f9;color:#475569}
+.b-pri{background:var(--pri-soft);color:#0f5d57}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;text-align:center}
+.kv div{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:10px 4px}
+.kv span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kv b{font-size:15px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.kpi .v{font-size:20px;font-weight:700;margin-top:2px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.fields{display:flex;flex-direction:column;gap:12px}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);font-weight:500}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:var(--text);min-width:0;transition:border-color .15s ease,box-shadow .15s ease}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(15,118,110,.14)}
+input[type=checkbox]{width:20px;height:20px;flex:0 0 20px;padding:0;accent-color:var(--pri)}
+textarea{min-height:90px;resize:vertical}
+.check{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px;color:var(--text)}
+.check.small{font-size:13px;margin:0}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;font:inherit;color:var(--text);text-align:left;cursor:pointer;min-width:0;transition:border-color .15s ease,background .15s ease}
+.chip:hover{border-color:#cbd5e1}
+.chip span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.chip small{font-size:12px;color:var(--muted)}
+.chip.on{background:var(--pri-soft);border-color:#9fd3cd}
+.addrow{display:flex;gap:8px;margin-top:12px}
+.addrow input{flex:1}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.status{margin-top:10px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px}
+.rv{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;background:#fff}
+.rv.unsure{border-color:#f0c181;background:#fffbf3}
+.rv select{margin-top:8px}
+.snip{font-size:13px;color:var(--muted);margin-top:6px;word-break:break-word}
+pre.ocr{white-space:pre-wrap;font-size:12px;background:#f8fafc;border:1px solid var(--line);padding:10px;border-radius:8px;max-height:260px;overflow:auto;margin:8px 0 0}
+.seg{display:flex;background:#e9edf3;border-radius:8px;padding:3px;margin:0 0 12px}
+.seg button{flex:1;border:0;background:none;padding:8px;border-radius:6px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(15,23,42,.1)}
+.pay.need{border-left:3px solid var(--bad)}
+.pay.unsure{border-left:3px solid var(--warn)}
+.pay.ign{opacity:.5}
+.pt{display:flex;justify-content:space-between;gap:10px}
+.amt{font-size:17px;font-weight:700;white-space:nowrap}
+.pa{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.pa select{flex:1;min-width:160px}
+.pb{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.prow{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;font:inherit;color:var(--text);padding:0;cursor:pointer;text-align:left;gap:8px}
+.warnbox{background:#fffbeb;color:#92400e;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;margin-top:10px;font-size:14px}
+.hint{background:var(--pri-soft);color:#134e4a;border:1px solid #c5e6e2;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.hint a{color:var(--pri-dark);font-weight:600}
+.todo{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.todo:last-child{border-bottom:0}
+.orow{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.orow:last-child{border-bottom:0}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+summary{cursor:pointer;font-weight:600;list-style:none;font-size:14px}
+summary::-webkit-details-marker{display:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140px);background:var(--dark);color:#fff;padding:11px 16px;border-radius:8px;opacity:0;transition:.25s;z-index:50;max-width:90%;text-align:center;pointer-events:none;font-size:14px;box-shadow:0 8px 24px rgba(15,23,42,.3)}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.pcard{padding:12px 16px}
+.pcard .fields{margin-top:12px}
+.crow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:14px;align-items:center}
+@media (min-width:700px){.tiles{grid-template-columns:repeat(4,1fr)}.kpis{grid-template-columns:repeat(4,1fr)}.chips{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header class="top" id="hd"></header>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<script>
+window.onerror=function(msg,src,line,col){var a=document.getElementById('app')||document.body;
+a.innerHTML='<div style="background:#fee2e2;color:#991b1b;padding:16px;border-radius:10px;margin:16px;font-family:sans-serif"><b>Fehler beim Laden der App:</b><br>'+msg+'<br>Zeile '+line+':'+col+'<br><br>Bitte diese Meldung an den Ersteller schicken.</div>';};
+</script>
+<script>
+/* ================= Speicher (kompatibel mit der bisherigen Version) ================= */
+const KEY='teamkasse_v1';
+function defaults(){return{players:[],sessions:[],payments:[],settings:{
+  teamName:'Mein Team',paypalEmail:'',paypalMe:'',cc:'49',dueDays:2,
+  defLocation:'',defTime:'19:00',defCost:60,
+  reminderIndividual:'Hallo {Vorname}, kurze Erinnerung: Für {Termine} sind noch {Betrag} offen. Bitte per PayPal an {PayPal} überweisen.{Link}\nDanke dir!',
+  reminderGroup:'Offene Beträge – {Datum}:\n{Liste}\n\nBitte an {PayPal} überweisen. Danke!',
+  lastExport:''}}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d){const x=defaults(),loaded=Object.assign({},x,d,{settings:Object.assign({},x.settings,d.settings||{})});
+  delete loaded.settings.joinWords;delete loaded.settings.leaveWords;
+  loaded.settings.reminderGroup=String(loaded.settings.reminderGroup||'').replace(/\{Team\}/g,'{Datum}');return loaded}}catch(e){}return defaults()}
+let TK=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(TK))}catch(e){console.warn('Speichern nicht möglich')}}
+let UI={view:'home',sid:null,pid:null,onlyOverdue:true,reminderSid:null,paypalSid:null,showAddPlayer:false,showAllPay:false,imp:null,lastImport:''};
+
+/* ================= Helfer ================= */
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const eur=n=>new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}).format(n||0);
+const round2=n=>Math.round((n||0)*100)/100;
+const sum=a=>round2(a.reduce((x,y)=>x+(+y||0),0));
+const toISO=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const todayISO=()=>toISO(new Date());
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return toISO(d)};
+const fmtDate=iso=>iso?new Date(iso+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'2-digit'}):'';
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z0-9@.+ ]/g,' ').replace(/\s+/g,' ').trim();
+const num=v=>{const n=parseAmount(v);return isNaN(n)?0:n};
+const sortedPlayers=()=>[...TK.players].sort((a,b)=>a.name.localeCompare(b.name,'de'));
+const playerById=id=>TK.players.find(p=>p.id===id);
+const upcoming=()=>TK.sessions.filter(s=>s.date>=todayISO()&&s.status!=='abgesagt').sort((a,b)=>a.date.localeCompare(b.date));
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+function parseAmount(s){s=String(s==null?'':s).replace(/[^\d,.\-]/g,'');if(!s)return NaN;const lc=s.lastIndexOf(','),ld=s.lastIndexOf('.');
+  if(lc>-1&&ld>-1){s=lc>ld?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'')}else if(lc>-1){s=s.replace(/\./g,'').replace(',','.')}return parseFloat(s)}
+function mkISO(y,m,d){y=+y;if(y<100)y+=2000;return y+'-'+String(+m).padStart(2,'0')+'-'+String(+d).padStart(2,'0')}
+function parseDate(s,dmFirst){s=String(s||'').trim();let m;
+  if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return mkISO(m[1],m[2],m[3]);
+  if(m=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})/))return mkISO(m[3],m[2],m[1]);
+  if(m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/)){const a=+m[1],b=+m[2];if(dmFirst||a>12)return mkISO(m[3],b,a);return mkISO(m[3],a,b)}
+  return ''}
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+function readFile(input,cb){const f=input.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{let t=r.result;if(t.includes('\uFFFD')){const r2=new FileReader();r2.onload=()=>cb(r2.result,f.name);r2.readAsText(f,'windows-1252')}else cb(t,f.name)};
+  r.readAsText(f,'utf-8');input.value=''}
+function copyText(t){if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(()=>toast('In Zwischenablage kopiert'))}
+  else{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('In Zwischenablage kopiert')}}
+function waPhone(p){let d=String(p||'').replace(/[^\d+]/g,'');if(!d)return'';if(d.startsWith('+'))return d.slice(1);if(d.startsWith('00'))return d.slice(2);if(d.startsWith('0'))return(TK.settings.cc||'49')+d.slice(1);return d}
+function openWA(phone,msg){window.open('https://wa.me/'+waPhone(phone)+'?text='+encodeURIComponent(msg),'_blank')}
+const cleanMe=()=>String(TK.settings.paypalMe||'').trim().replace(/^https?:\/\//,'').replace(/^(www\.)?paypal\.me\//i,'').replace(/\/.*$/,'');
+function payLink(a){const me=cleanMe();return me&&a>0?'https://paypal.me/'+me+'/'+a.toFixed(2)+'EUR':''}
+function payTarget(){return TK.settings.paypalEmail||(cleanMe()?'paypal.me/'+cleanMe():'[PayPal-Daten in Einstellungen hinterlegen]')}
+function parseAliases(value){const seen=new Set();return String(value||'').split(',').map(a=>a.trim()).filter(a=>{const key=norm(a);if(!key||seen.has(key))return false;seen.add(key);return true})}
+function addAlias(p,v){const alias=String(v||'').trim(),key=norm(alias);if(!key)return;p.aliases=p.aliases||[];if(!p.aliases.some(a=>norm(a)===key))p.aliases.push(alias)}
+function fld(l,inner){return'<label class="fld"><span>'+l+'</span>'+inner+'</label>'}
+
+/* ================= Berechnung ================= */
+const payers=s=>s.participants.filter(pid=>!!playerById(pid));
+function perPerson(s){const n=payers(s).length;if(!n)return 0;if(s.mode==='fixed')return round2(+s.price||0);
+  const raw=(+s.cost||0)/n;return round2(raw)}
+const dueOf=s=>s.due||'';
+function compute(){const today=todayISO(),B={};
+  TK.players.forEach(p=>B[p.id]={player:p,charges:[],paid:0,payments:[]});
+  TK.sessions.filter(s=>s.status!=='abgesagt').forEach(s=>{const pp=perPerson(s),due=dueOf(s);payers(s).forEach(pid=>{if(B[pid])B[pid].charges.push({session:s,amount:pp,due})})});
+  TK.payments.filter(p=>p.playerId&&!p.ignored).forEach(p=>{const b=B[p.playerId];if(b){b.paid=round2(b.paid+p.amount);b.payments.push(p)}});
+  Object.values(B).forEach(b=>{b.charges.sort((a,c)=>(a.session.date+a.session.time).localeCompare(c.session.date+c.session.time));let rest=b.paid;
+    b.charges.forEach(c=>{const x=Math.min(rest,c.amount);c.paid=round2(x);rest=round2(rest-x);c.open=round2(c.amount-c.paid);
+      c.status=c.open<=0.004?'paid':(c.paid>0?'partial':'open');c.overdue=c.open>0.004&&!!c.session.due&&c.due<today});
+    b.credit=rest;b.total=sum(b.charges.map(c=>c.amount));b.open=sum(b.charges.map(c=>c.open));b.overdue=sum(b.charges.filter(c=>c.overdue).map(c=>c.open))});
+  return B}
+function chargeMap(B){const m={};Object.values(B).forEach(b=>b.charges.forEach(c=>{(m[c.session.id]=m[c.session.id]||{})[b.player.id]=c}));return m}
+function chargeBadge(c){if(!c)return'';if(c.status==='paid')return'<span class="badge b-ok">bezahlt</span>';
+  if(c.status==='partial')return'<span class="badge b-warn">Rest '+eur(c.open)+'</span>';return c.overdue?'<span class="badge b-bad">überfällig</span>':'<span class="badge b-mut">offen</span>'}
+function chargeSmall(c){if(!c)return'';if(c.status==='paid')return'<small>✓ bezahlt</small>';if(c.status==='partial')return'<small>Rest '+eur(c.open)+'</small>';return c.overdue?'<small class="neg">überfällig</small>':'<small>offen</small>'}
+const saldoHTML=b=>b.open>0.004?'<span class="neg">−'+eur(b.open)+'</span>':(b.credit>0.004?'<span class="pos">+'+eur(b.credit)+'</span>':'<span class="muted">ausgeglichen</span>');
+
+/* ================= Navigation ================= */
+const PARENT={sessions:'home',session:'sessions',new:'home',photo:'home',dash:'home',paypal:'home',players:'home',remind:'home',settings:'home'};
+const TITLES={dash:'Übersicht',new:'Neue Platzbuchung',sessions:'Termine',session:'Termin',photo:'Zusagen laden',paypal:'PayPal-Abgleich',players:'Spieler*innen',remind:'Erinnerungen',settings:'Einstellungen'};
+function go(v,sid){UI.view=v;if(sid!==undefined)UI.sid=sid;window.scrollTo(0,0);render()}
+function back(){go(PARENT[UI.view]||'home')}
+function render(){const B=compute();
+  document.getElementById('hd').innerHTML=(UI.view==='home'?'':'<button class="back" onclick="back()">‹ Zurück</button>')+
+    '<h1>'+(UI.view==='home'?'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px"><circle cx="12" cy="12" r="10.4" fill="#fff" stroke="#0f172a" stroke-width="1.2"/><path d="M12 5.2 17.5 9.2 15.4 15.8H8.6L6.5 9.2 12 5.2Z" fill="#0f172a"/><path d="M12 5.2V1.8M17.5 9.2 22 7.7M15.4 15.8 18 21M8.6 15.8 6 21M6.5 9.2 2 7.7" fill="none" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg> '+esc(TK.settings.teamName):esc(TITLES[UI.view]||''))+'</h1>';
+  const V={home:viewHome,dash:viewDash,new:viewNew,sessions:viewSessions,session:viewSession,photo:viewPhoto,paypal:viewPaypal,players:viewPlayers,remind:viewRemind,settings:viewSettings};
+  document.getElementById('app').innerHTML=(V[UI.view]||viewHome)(B)}
+
+/* ================= Icons (Linien-Stil) ================= */
+const IC={
+  dash:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  cam:'<path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="4"/>',
+  checkbox:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8 12 2.5 2.5L16 9"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 00-2-2H5a2 2 0 00-2 2v9a2 2 0 002 2h3"/>',
+  download:'<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  upload:'<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  check:'<path d="m5 12 4 4L19 6"/>',
+  wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>',
+  cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 010 7M21.5 20c0-2.8-1.6-4.9-4-5.7"/>',
+  bell:'<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'
+};
+const svgIcon=p=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+
+/* ================= Startseite (Kacheln) ================= */
+function tile(v,icon,tt,sub,badge,hero){return'<button class="tile'+(hero?' hero':'')+'" onclick="go(\''+v+'\')">'+(badge?'<span class="dot">'+badge+'</span>':'')+'<span class="ic">'+svgIcon(icon)+'</span><span class="tt">'+tt+'</span><span class="sub">'+sub+'</span></button>'}
+
+function viewHome(B){const L=Object.values(B),up=upcoming();
+  const una=TK.payments.filter(p=>!p.ignored&&(!p.playerId||p.unsure)).length;
+  const od=L.filter(b=>b.overdue>0.004).length;
+  const open=sum(L.map(b=>b.open));
+  const noBook=up.filter(s=>!s.courtBooked).length;
+  let h='';
+  if(up[0]){const s=up[0];h+='<div class="next" onclick="go(\'session\',\''+s.id+'\')"><div class="nl">Nächster Termin</div><div class="nd">'+fmtDate(s.date)+' · '+esc(s.time)+'</div><div>'+esc(s.location||'Ort offen')+'</div><div class="nm">'+s.participants.length+' Zusagen · '+(s.courtBooked?'Platz gebucht':'Platz noch nicht gebucht')+'</div></div>'}
+  else h+='<div class="next" onclick="go(\'new\')"><div class="nl">Kein kommender Termin</div><div class="nd">Jetzt anlegen</div><div class="nm">Für eine neue Platzbuchung tippen</div></div>';
+  h+='<div class="section">Aktionen</div><div class="tiles">'+
+    tile('dash',IC.dash,'Übersicht','Offen: '+eur(open),0)+
+    tile('new',IC.plus,'Neuer Termin','Platzbuchung anlegen',0,1)+
+    tile('photo',IC.checkbox,'Zusagen','Teilnehmende auswählen',0)+
+    tile('paypal',IC.wallet,'Zahlungen','PayPal-Abgleich starten',una)+
+    '</div>';
+  h+='<div class="section">Verwalten</div><div class="tiles">'+
+    tile('sessions',IC.cal,'Alle Termine',up.length+' kommende'+(noBook?' · '+noBook+' ohne Platz':''),0)+
+    tile('players',IC.users,'Spieler*innen',TK.players.length+' im Team',0)+
+    tile('remind',IC.bell,'Erinnerungen','Säumige: '+od,od)+
+    tile('settings',IC.gear,'Einstellungen','Allg., Vorlagen, Backup',0)+
+    '</div>';
+  return h}
+
+/* ================= Übersicht ================= */
+function sessionItem(s,map){const ch=Object.values((map&&map[s.id])||{}),paid=ch.filter(c=>c.status==='paid').length,today=todayISO();
+  const past=s.date<today;
+  return'<button class="item'+(past?' past':'')+'" onclick="go(\'session\',\''+s.id+'\')"><div class="item-main"><div class="item-t">'+fmtDate(s.date)+' · '+esc(s.time)+'</div><div class="item-s">'+esc(s.location||'Ort offen')+'</div><div class="badges">'+
+   (s.status==='abgesagt'?'<span class="badge b-mut">abgesagt</span>':'')+(s.courtBooked?'<span class="badge b-ok">Platz gebucht</span>':'<span class="badge b-warn">Platz offen</span>')+
+   '<span class="badge b-pri">'+s.participants.length+' dabei</span>'+(ch.length?'<span class="badge '+(paid===ch.length?'b-ok':'b-mut')+'">'+paid+'/'+ch.length+' bezahlt</span>':'')+'</div></div><div class="chev">›</div></button>'}
+function viewDash(B){const today=todayISO(),L=Object.values(B);
+  const open=sum(L.map(b=>b.open)),overdue=sum(L.map(b=>b.overdue)),odP=L.filter(b=>b.overdue>0.004);
+  const una=TK.payments.filter(p=>!p.ignored&&(!p.playerId||p.unsure)).length;
+  const up=upcoming(),map=chargeMap(B),todo=[];
+  if(!TK.settings.paypalEmail&&!TK.settings.paypalMe)todo.push({t:'PayPal-Daten in den Einstellungen hinterlegen',v:'settings'});
+  up.filter(s=>!s.courtBooked&&s.date<=addDays(today,14)).forEach(s=>todo.push({t:'Platz für '+fmtDate(s.date)+' ist noch nicht gebucht',v:'session',sid:s.id}));
+  up.filter(s=>!s.participants.length&&s.date<=addDays(today,5)).forEach(s=>todo.push({t:'Keine Teilnehmer*innen für '+fmtDate(s.date)+' – Zusagen laden',v:'photo'}));
+  if(una)todo.push({t:una+' Zahlung(en) ohne Zuordnung',v:'paypal'});
+  if(odP.length)todo.push({t:odP.length+' Spieler*innen mit überfälligen Beträgen',v:'remind'});
+  if(TK.players.length&&(!TK.settings.lastExport||TK.settings.lastExport<addDays(today,-14)))todo.push({t:'Backup fehlt oder ist älter als 14 Tage',v:'settings'});
+  let h='<div class="kpis"><div class="kpi"><div class="l">Offen gesamt</div><div class="v">'+eur(open)+'</div></div><div class="kpi"><div class="l">Davon überfällig</div><div class="v '+(overdue>0.004?'neg':'')+'">'+eur(overdue)+'</div></div><div class="kpi"><div class="l">Säumige Spieler*innen</div><div class="v">'+odP.length+'</div></div><div class="kpi"><div class="l">Kommende Termine</div><div class="v">'+up.length+'</div></div></div>';
+  h+='<div class="card"><h2>To-dos</h2>'+(todo.length?todo.map(t=>{const act=t.sid?"go('session','"+t.sid+"')":"go('"+t.v+"')";return'<div class="todo"><span>'+t.t+'</span><button class="link" onclick="'+act+'">öffnen ›</button></div>'}).join(''):'<span class="muted">Alles erledigt</span>')+'</div>';
+  h+='<div class="section">Nächste Termine</div>'+(up.length?up.slice(0,5).map(s=>sessionItem(s,map)).join(''):'<div class="card muted">Keine kommenden Termine.</div>');
+  const owing=L.filter(b=>b.open>0.004).sort((a,b)=>b.open-a.open);
+  h+='<div class="card" style="margin-top:14px"><h2>Offene Beträge</h2>'+(owing.length?owing.map(b=>'<div class="orow"><span>'+esc(b.player.name)+(b.overdue>0.004?' <span class="neg small">überfällig</span>':'')+'</span><b>'+eur(b.open)+'</b></div>').join(''):'<span class="muted">Niemand schuldet etwas</span>')+'</div>';
+  return h}
+
+/* ================= Neue Platzbuchung ================= */
+function viewNew(){const st=TK.settings;
+  return'<div class="card"><h2>Neue Platzbuchung</h2><div class="fields">'+
+  fld('Datum','<input type="date" lang="de" id="ns-date" value="'+addDays(todayISO(),7)+'">')+
+    fld('Zahlbar bis (leer = automatisch)','<input type="date" lang="de" id="ns-due" value="'+addDays(addDays(todayISO(),7),+st.dueDays||0)+'">')+
+   fld('Uhrzeit','<input type="time" id="ns-time" value="'+esc(st.defTime)+'">')+
+   fld('Ort / Platz','<input id="ns-loc" value="'+esc(st.defLocation)+'" placeholder="z.B. Halle 2">')+
+  fld('Abrechnung','<select id="ns-mode"><option value="split">Platzkosten aufteilen</option><option value="fixed">Fester Preis pro Spieler*in</option></select>')+
+   fld('Platzkosten gesamt (€)','<input type="number" inputmode="decimal" step="0.01" id="ns-cost" value="'+esc(st.defCost)+'">')+
+  fld('oder Preis pro Spieler*in (€)','<input type="number" inputmode="decimal" step="0.01" id="ns-price" value="">')+
+   fld('Wöchentlich wiederholen (Anzahl Termine)','<input type="number" inputmode="numeric" min="1" max="52" id="ns-repeat" value="1">')+
+  '</div><label class="check"><input type="checkbox" id="ns-booked" checked> Platz ist bereits gebucht</label>'+ 
+  '<label class="check"><input type="checkbox" id="ns-copy"> Teilnehmer*innen vom letzten Termin übernehmen</label>'+ 
+   '<button class="btn pri block" onclick="addSession()">Termin anlegen</button></div>'}
+function addSession(){const v=i=>document.getElementById(i).value;const date=v('ns-date'),due=v('ns-due');if(!date)return toast('Bitte Datum angeben');
+  const n=Math.min(52,Math.max(1,parseInt(v('ns-repeat'))||1)),copy=document.getElementById('ns-copy').checked;
+  const last=[...TK.sessions].sort((a,b)=>b.date.localeCompare(a.date))[0];const created=[];
+  for(let i=0;i<n;i++){const sessionDate=addDays(date,7*i);const s={id:uid(),date:sessionDate,time:v('ns-time'),location:v('ns-loc'),mode:v('ns-mode'),cost:num(v('ns-cost')),price:num(v('ns-price')),due:due?addDays(due,7*i):'',
+    courtBooked:document.getElementById('ns-booked').checked,status:'geplant',note:'',participants:copy&&last?[...last.participants]:[]};TK.sessions.push(s);created.push(s)}
+  save();toast(n+' Termin(e) angelegt');go('session',created[0].id)}
+
+/* ================= Termine ================= */
+function viewSessions(B){const map=chargeMap(B);
+  const ss=[...TK.sessions].sort((a,b)=>b.date.localeCompare(a.date));
+  let h='<button class="btn pri block" style="margin:0 0 14px" onclick="go(\'new\')">'+svgIcon(IC.plus)+' Neue Platzbuchung</button>';
+  if(!ss.length)return h+'<div class="card muted">Noch keine Termine.</div>';
+  return h+ss.map(s=>sessionItem(s,map)).join('')}
+function viewSession(B){const s=TK.sessions.find(x=>x.id===UI.sid);if(!s){UI.sid=null;return viewSessions(B)}
+  const cm=chargeMap(B)[s.id]||{};const pl=sortedPlayers(),id=s.id,pp=perPerson(s);
+  const names=s.participants.map(pid=>(playerById(pid)||{}).name).filter(Boolean);
+  let h='<div class="card"><div class="big">'+fmtDate(s.date)+' · '+esc(s.time)+'</div><div class="muted">'+esc(s.location||'Ort offen')+'</div>'+
+  '<div class="kv"><div><span>Pro Spieler*in</span><b>'+eur(pp)+'</b></div><div><span>Fällig</span><b>'+(dueOf(s)?fmtDate(dueOf(s)):'Automatisch')+'</b></div><div><span>Dabei</span><b>'+names.length+'</b></div></div>'+
+   '<label class="check"><input type="checkbox" '+(s.courtBooked?'checked':'')+' onchange="updS(\''+id+'\',\'courtBooked\',this.checked,1)"> Platz ist gebucht</label>'+
+   (s.status==='abgesagt'?'<div class="warnbox">Dieser Termin ist abgesagt.</div>':'')+
+  '<div class="btnrow"><button class="btn sec block" style="margin-top:0" onclick="openPhoto(\''+id+'\')">'+svgIcon(IC.cam)+' Zusagen aus Foto oder Chat laden</button></div></div>';
+  h+='<div class="card"><h2>Teilnehmer*innen ('+names.length+')</h2>'+
+   (pl.length?'<div class="chips">'+pl.map(p=>{const on=s.participants.includes(p.id);
+    const small=on?chargeSmall(cm[p.id]):'';
+    return'<button class="chip'+(on?' on':'')+'" onclick="toggleP(\''+id+'\',\''+p.id+'\')"><span>'+(on?'✓ ':'')+esc(p.name)+'</span>'+small+'</button>'}).join('')+'</div>':'<p class="muted">Noch keine Spieler*innen angelegt.</p>')+
+   '<div class="row2" style="margin-top:10px"><button class="btn sec" onclick="setAllP(\''+id+'\',1)">Alle</button><button class="btn sec" onclick="setAllP(\''+id+'\',0)">Keine</button></div>'+
+   '<div class="addrow"><input id="qa-name" placeholder="Name eingeben und + tippen" onkeydown="if(event.key===\'Enter\')quickAdd(\''+id+'\')"><button class="btn pri" onclick="quickAdd(\''+id+'\')">+</button></div></div>';
+  h+='<details><summary>Termin bearbeiten</summary><div class="fields" style="margin-top:12px">'+
+  fld('Datum','<input type="date" lang="de" value="'+esc(s.date)+'" onchange="updS(\''+id+'\',\'date\',this.value,1)">')+
+   fld('Uhrzeit','<input type="time" value="'+esc(s.time)+'" onchange="updS(\''+id+'\',\'time\',this.value,1)">')+
+   fld('Ort','<input value="'+esc(s.location)+'" onchange="updS(\''+id+'\',\'location\',this.value,1)">')+
+   fld('Abrechnung','<select onchange="updS(\''+id+'\',\'mode\',this.value,1)"><option value="split" '+(s.mode!=='fixed'?'selected':'')+'>Kosten aufteilen</option><option value="fixed" '+(s.mode==='fixed'?'selected':'')+'>Fester Preis p.P.</option></select>')+
+  (s.mode==='fixed'?fld('Preis pro Spieler*in (€)','<input type="number" inputmode="decimal" step="0.01" value="'+esc(s.price)+'" onchange="updS(\''+id+'\',\'price\',num(this.value),1)">'):
+     fld('Platzkosten gesamt (€)','<input type="number" inputmode="decimal" step="0.01" value="'+esc(s.cost)+'" onchange="updS(\''+id+'\',\'cost\',num(this.value),1)">'))+
+  fld('Zahlbar bis (leer = automatisch)','<input type="date" lang="de" value="'+esc(s.due||'')+'" onchange="updS(\''+id+'\',\'due\',this.value,1)">')+
+   fld('Status','<select onchange="updS(\''+id+'\',\'status\',this.value,1)"><option value="geplant" '+(s.status!=='abgesagt'?'selected':'')+'>geplant</option><option value="abgesagt" '+(s.status==='abgesagt'?'selected':'')+'>abgesagt (keine Kosten)</option></select>')+
+   fld('Notiz / Buchungsnummer','<input value="'+esc(s.note)+'" onchange="updS(\''+id+'\',\'note\',this.value,0)">')+
+   '<button class="btn bad block" style="margin-top:6px" onclick="delSession(\''+id+'\')">Termin löschen</button></div></details>';
+  return h}
+function updS(id,k,v,re){const s=TK.sessions.find(x=>x.id===id);if(!s)return;s[k]=v;save();if(re)render()}
+function toggleP(sid,pid){const s=TK.sessions.find(x=>x.id===sid);const i=s.participants.indexOf(pid);if(i>-1)s.participants.splice(i,1);else s.participants.push(pid);save();render()}
+function setAllP(sid,on){const s=TK.sessions.find(x=>x.id===sid);s.participants=on?TK.players.map(p=>p.id):[];save();render()}
+function quickAdd(sid){const el=document.getElementById('qa-name'),n=el.value.trim();if(!n)return;let p=TK.players.find(x=>norm(x.name)===norm(n));
+  if(!p){p={id:uid(),name:n,phone:'',email:'',aliases:[]};TK.players.push(p)}const s=TK.sessions.find(x=>x.id===sid);if(!s.participants.includes(p.id))s.participants.push(p.id);save();render();
+  setTimeout(()=>{const e=document.getElementById('qa-name');if(e)e.focus()},0)}
+function delSession(id){if(!confirm('Termin wirklich löschen?'))return;TK.sessions=TK.sessions.filter(s=>s.id!==id);save();go('sessions')}
+
+/* ================= Zusagen laden (Foto / Chat-Export) ================= */
+let TESS_PROMISE=null;
+function loadTess(){if(window.Tesseract)return Promise.resolve();if(TESS_PROMISE)return TESS_PROMISE;
+  TESS_PROMISE=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.onload=()=>res();s.onerror=()=>{TESS_PROMISE=null;rej(new Error('Texterkennung konnte nicht geladen werden. Bitte Internetverbindung prüfen und erneut versuchen.'))};document.head.appendChild(s)});
+  return TESS_PROMISE}
+function defaultSid(){const from=addDays(todayISO(),-3);const up=TK.sessions.filter(s=>s.status!=='abgesagt'&&s.date>=from).sort((a,b)=>a.date.localeCompare(b.date));
+  return up[0]?up[0].id:(TK.sessions[0]?TK.sessions[0].id:'')}
+function openPhoto(sid){UI.imp={sid:sid||defaultSid(),rows:null,status:'',text:'',busy:false,pct:0};go('photo',undefined)}
+function viewPhoto(){const I=UI.imp||(UI.imp={sid:defaultSid(),rows:null,status:'',text:'',busy:false,pct:0});
+  const ss=[...TK.sessions].filter(s=>s.status!=='abgesagt').sort((a,b)=>b.date.localeCompare(a.date));
+  if(!ss.length)return'<div class="card muted">Lege zuerst eine Platzbuchung an.</div><button class="btn pri block" onclick="go(\'new\')">'+svgIcon(IC.plus)+' Neue Platzbuchung</button>';
+  const s=TK.sessions.find(x=>x.id===I.sid)||ss[0];I.sid=s.id;
+  let h='<div class="card"><h2>1. Für welchen Termin?</h2><select onchange="UI.imp.sid=this.value;UI.imp.rows=null;UI.imp.text=\'\';UI.imp.status=\'\';render()">'+
+   ss.map(x=>'<option value="'+x.id+'" '+(x.id===s.id?'selected':'')+'>'+fmtDate(x.date)+' · '+esc(x.time)+' · '+esc(x.location)+'</option>').join('')+'</select></div>';
+  h+='<div class="card"><h2>2. Foto aus Galerie auswählen</h2><div class="muted">Wähle einen Screenshot mit den Zusagen aus deiner Galerie aus.</div>'+ 
+  '<div class="btnrow"><label class="btn pri block filebtn" style="margin-top:0">'+svgIcon(IC.cam)+' Foto aus Galerie auswählen<input type="file" accept="image/*" multiple onchange="onPhotoFiles(this)"></label></div>'+ 
+   (I.busy?'<div class="status" id="ocr-st">'+esc(I.status)+'</div>':(I.status?'<div class="status">'+esc(I.status)+'</div>':''))+'</div>';
+  if(I.rows){const pl=sortedPlayers();
+    h+='<div class="card"><h2>3. Erkannte Spieler*innen prüfen</h2>'+(I.rows.length?'<div class="muted" style="margin-bottom:10px">Es werden nur Namen aus der Spieler*innen-Liste erkannt. Prüfe die Treffer; der Haken übernimmt sie in die Teilnehmer*innenliste.</div>':'<div class="muted">Keine Namen aus der Spieler*innen-Liste erkannt. Prüfe den erkannten Text oder wähle einen anderen Screenshot.</div>');
+    I.rows.forEach((r,i)=>{h+='<div class="rv'+(r.unsure?' unsure':'')+'"><label class="check" style="margin-top:0"><input type="checkbox" '+(r.apply?'checked':'')+' onchange="setRow('+i+',\'apply\',this.checked)"> <b>Name erkannt</b></label>'+
+      '<select onchange="setRow('+i+',\'playerId\',this.value)"><option value="" '+(!r.playerId?'selected':'')+'>– Spieler*in aus der Liste auswählen –</option>'+pl.map(p=>'<option value="'+p.id+'" '+(p.id===r.playerId?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>'+
+      '<div class="snip">„'+esc(r.snippet)+'“</div></div>'});
+    if(I.rows.length)h+='<button class="btn ok block" onclick="applyRows()">Ausgewählte übernehmen</button>';
+    h+='</div>'}
+  if(I.text)h+='<details><summary class="muted">Erkannter Text (zur Kontrolle)</summary><pre class="ocr">'+esc(I.text)+'</pre></details>';
+  return h}
+function setRow(i,k,v){const r=UI.imp.rows[i];if(!r)return;r[k]=v;if(k==='playerId'){const s=TK.sessions.find(x=>x.id===UI.imp.sid);const already=!!(s&&s.participants.includes(v));r.apply=!!v&&(r.status==='join'?!already:already);render()}}
+function shrink(file){return new Promise(res=>{const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,2200/Math.max(img.width,img.height,1));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c)};
+  img.onerror=()=>res(file);img.src=url})}
+async function onPhotoFiles(inp){const files=[...inp.files];inp.value='';if(!files.length)return;
+  const I=UI.imp;I.busy=true;I.status='Texterkennung wird geladen …';I.rows=null;I.text='';render();
+  try{await loadTess();let all='';
+    for(let k=0;k<files.length;k++){I.status='Bild '+(k+1)+' von '+files.length+' wird gelesen …';
+      const img=await shrink(files[k]);
+      const res=await Tesseract.recognize(img,'deu',{logger:m=>{if(m.status==='recognizing text'){const e=document.getElementById('ocr-st');if(e)e.textContent=I.status+' '+Math.round(m.progress*100)+' %'}}});
+      all+='\n'+res.data.text}
+    I.text=all.trim();const ev=ocrEvents(all);I.rows=finalizeRows(ev);I.busy=false;
+    I.status=I.rows.length?I.rows.length+' Spieler*innen aus der Liste erkannt':'Keine Spieler*innen-Namen erkannt';
+  }catch(e){I.busy=false;I.status='Fehler: '+e.message}
+  render()}
+function ocrEvents(text){const normalized=norm(text),lines=text.split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean),ev=[];
+  const escaped=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),matches=(value,phrase)=>new RegExp('(^| )'+escaped(phrase)+'( |$)').test(value);
+  const phraseOwners=new Map();
+  TK.players.forEach(p=>[p.name].concat(p.aliases||[]).map(norm).filter(x=>x.length>=3).forEach(x=>{if(!phraseOwners.has(x))phraseOwners.set(x,new Set());phraseOwners.get(x).add(p.id)}));
+  TK.players.forEach(p=>{const phrases=[p.name].concat(p.aliases||[]).map(norm).filter(x=>x.length>=3);
+    const phrase=phrases.find(x=>phraseOwners.get(x).size===1&&matches(normalized,x));if(!phrase)return;
+    const snippet=lines.find(line=>matches(norm(line),phrase))||text.slice(Math.max(0,normalized.indexOf(phrase)-45),normalized.indexOf(phrase)+phrase.length+45);
+    ev.push({status:'join',pid:p.id,unsure:false,name:p.name,snippet})});
+  return ev}
+function finalizeRows(ev){const map={};ev.forEach(e=>{const key=e.pid||('n:'+norm(e.name||e.snippet));map[key]=e});
+  const s=TK.sessions.find(x=>x.id===UI.imp.sid);
+  return Object.keys(map).map(k=>{const e=map[k];const pid=e.pid||'';const already=!!(e.pid&&s&&s.participants.includes(e.pid));
+    let apply=e.status==='join'?!already:already;if(!e.pid)apply=false;
+    return{name:e.name||'Unbekannt',playerId:pid,status:e.status,snippet:String(e.snippet).slice(0,90),apply,unsure:!!e.unsure}})}
+function applyRows(){const I=UI.imp,s=TK.sessions.find(x=>x.id===I.sid);if(!s)return;let n=0;
+  I.rows.forEach(r=>{if(!r.apply||!r.playerId)return;const pid=r.playerId;
+    const p=playerById(pid);if(!p)return;if(norm(p.name)!==norm(r.name)&&r.name!=='Unbekannt')addAlias(p,r.name);
+    if(r.status==='join'){if(!s.participants.includes(pid))s.participants.push(pid)}else s.participants=s.participants.filter(x=>x!==pid);n++});
+  save();UI.imp={sid:s.id,rows:null,status:'',text:'',busy:false,pct:0};toast(n+' Änderung(en) für '+fmtDate(s.date)+' übernommen');go('session',s.id)}
+
+/* ================= PayPal-Abgleich ================= */
+function onPaypalFile(inp){if(!UI.paypalSid)return toast('Bitte zuerst eine Buchung auswählen');readFile(inp,t=>{try{const r=importPaypal(t);UI.showAllPay=false;toast(r.added+' neue Zahlungen');
+  UI.lastImport=r.added+' neue Eingänge importiert ('+r.matched+' automatisch zugeordnet), '+r.dup+' schon vorhanden, '+r.skipped+' übersprungen (Ausgänge/Stornos).';render()}catch(e){alert(e.message)}})}
+function parseCSV(text){text=text.replace(/^\uFEFF/,'');const first=text.split(/\r?\n/)[0];const cnt=d=>first.split(d).length;const delim=[',',';','\t'].sort((a,b)=>cnt(b)-cnt(a))[0];
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===delim){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  return rows.filter(r=>r.some(x=>x.trim()!==''))}
+function matchPlayer(name,email,candidateIds){const n=norm(name),e=norm(email),candidates=candidateIds?TK.players.filter(p=>candidateIds.includes(p.id)):TK.players;
+  const p=candidates.find(p=>(p.aliases||[]).some(a=>{const alias=norm(a);return alias&&(alias===n||alias===e)})||(e&&norm(p.email)===e)||(n&&norm(p.name)===n));
+  if(p)return{id:p.id,unsure:false};
+  if(n){const c=candidates.filter(p=>{const pn=norm(p.name);return pn.length>=3&&(n.includes(pn)||pn.includes(n))});if(c.length===1)return{id:c[0].id,unsure:true};
+    const fn=n.split(' ')[0],ln=n.split(' ').slice(-1)[0];
+    const c2=candidates.filter(p=>{const t=norm(p.name).split(' ');return t[0]===fn||(t.length>1&&t[t.length-1]===ln&&ln.length>2)});if(c2.length===1)return{id:c2[0].id,unsure:true}}
+  return null}
+function importPaypal(text){const rows=parseCSV(text);if(rows.length<2)throw new Error('Keine Daten in der Datei gefunden.');
+  const booking=TK.sessions.find(s=>s.id===UI.paypalSid);if(!booking)throw new Error('Bitte zuerst eine Buchung auswählen.');
+  const candidateIds=booking.participants;
+  if(!candidateIds.some(id=>!!playerById(id)))throw new Error('Für diese Buchung sind keine Teilnehmer*innen eingetragen.');
+  const h=rows[0].map(x=>x.trim().toLowerCase().replace(/^"|"$/g,''));
+  const col=(...ns)=>{for(const n of ns){const i=h.indexOf(n);if(i>=0)return i}for(const n of ns){const i=h.findIndex(x=>x.includes(n));if(i>=0)return i}return-1};
+  const iD=col('datum','date'),iN=col('name'),iT=col('typ','type','beschreibung','description'),iS=col('status'),iC=col('währung','currency'),iG=col('brutto','gross','betrag','amount'),
+    iM=col('absender e-mail-adresse','from email address','absender-e-mail-adresse','e-mail-adresse des absenders','absender'),iX=col('transaktionscode','transaction id','transaktions-id','transaktionsnummer'),
+    iH=col('hinweis','note','betreff','subject','nachricht','artikelbezeichnung');
+  if(iD<0||iG<0)throw new Error('Spalten "Datum" und "Brutto" nicht gefunden. Ist das ein PayPal-Aktivitätsdownload (CSV)?');
+  let added=0,dup=0,skipped=0,matched=0;
+  rows.slice(1).forEach(r=>{const g=parseAmount(r[iG]);const status=iS>=0?r[iS]||'':'',type=iT>=0?r[iT]||'':'';
+    if(!(g>0)){skipped++;return}
+    if(/storn|abgelehnt|denied|revers|cancel|fehlgeschlagen|failed|rückbuch|erstattet|refund/i.test(status)){skipped++;return}
+    const date=parseDate(r[iD]),name=(iN>=0?r[iN]:'').trim(),email=(iM>=0?r[iM]:'').trim();
+    const tx=(iX>=0?r[iX]:'').trim()||('h'+date+norm(name)+g);
+    if(TK.payments.some(p=>p.txId===tx)){dup++;return}
+    const m=matchPlayer(name,email,candidateIds);if(m)matched++;
+    const cur=iC>=0?(r[iC]||'').trim():'EUR';
+    TK.payments.push({id:uid(),txId:tx,date,name,email,amount:round2(g),note:((iH>=0?r[iH]:'')||'').trim()+(cur&&cur!=='EUR'?' ['+cur+']':''),type,source:'paypal',
+      playerId:m?m.id:null,unsure:m?m.unsure:false,ignored:/bank|abbuchung|währungsumrechnung|currency conversion|aufladung/i.test(type)});added++});
+  save();return{added,dup,skipped,matched}}
+function payCard(p,pl,allowedIds){const pn=p.playerId?playerById(p.playerId):null;const un=!p.playerId;
+  return'<div class="card pay'+(p.ignored?' ign':'')+(un?' need':(p.unsure?' unsure':''))+'"><div class="pt"><div><b>'+esc(p.name||'(ohne Name)')+'</b><div class="muted small">'+fmtDate(p.date)+(p.note?' · '+esc(p.note):'')+'</div>'+(p.email?'<div class="muted small">'+esc(p.email)+'</div>':'')+(p.source==='bar'?'<div class="muted small">manuell erfasst</div>':'')+'</div><div class="amt">'+eur(p.amount)+'</div></div>'+
+  '<div class="pa"><select onchange="assignPay(\''+p.id+'\',this.value)"><option value="">– nicht zugeordnet –</option>'+pl.map(x=>'<option value="'+x.id+'" '+(x.id===p.playerId?'selected':'')+' '+(allowedIds&&!allowedIds.includes(x.id)&&x.id!==p.playerId?'disabled':'')+'>'+esc(x.name)+'</option>').join('')+'</select>'+
+   (p.unsure&&pn?'<button class="btn ok sm" onclick="assignPay(\''+p.id+'\',\''+p.playerId+'\')">✓ bestätigen</button>':'')+'</div>'+
+   '<div class="pb"><label class="check small"><input type="checkbox" '+(p.ignored?'checked':'')+' onchange="ignorePay(\''+p.id+'\',this.checked)"> ignorieren</label><button class="link bad" onclick="delPay(\''+p.id+'\')">löschen</button></div></div>'}
+function viewPaypal(B){const pl=sortedPlayers();
+  const byDate=(a,b)=>b.date.localeCompare(a.date);
+  const sessions=TK.sessions.filter(s=>s.status!=='abgesagt').sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time));
+  if(!sessions.some(s=>s.id===UI.paypalSid))UI.paypalSid=sessions[0]?sessions[0].id:null;
+  const selectedSession=sessions.find(s=>s.id===UI.paypalSid)||null;
+  const participantIds=selectedSession?selectedSession.participants.filter(pid=>!!playerById(pid)):[];
+  const canReconcile=!!selectedSession&&participantIds.length>0;
+  const all=TK.payments.filter(p=>p.source==='paypal').sort(byDate);
+  const matched=all.filter(p=>p.playerId&&!p.unsure&&!p.ignored&&participantIds.includes(p.playerId));
+  let h='<div class="card"><h2>PayPal-Auszug hochladen</h2><div class="hint"><a href="https://www.paypal.com/de/home" target="_blank" rel="noopener noreferrer">PayPal öffnen ↗</a><br>Dann: Aktivitäten → Download-Symbol → Benutzerdefiniert → Aktivitäten → <b>Aktivitätsbericht</b> als <b>CSV</b>. Doppelte Buchungen werden automatisch übersprungen.</div>'+
+   '<label class="fld"><span>1. Buchung für den Abgleich auswählen</span><select onchange="UI.paypalSid=this.value||null;render()">'+
+   '<option value="">– Buchung auswählen –</option>'+sessions.map(s=>'<option value="'+s.id+'" '+(s.id===UI.paypalSid?'selected':'')+'>'+fmtDate(s.date)+' · '+esc(s.time||'')+(s.location?' · '+esc(s.location):'')+'</option>').join('')+'</select></label>'+
+  (selectedSession?'<div class="status">'+participantIds.length+' Teilnehmer*innen · Zuordnungen erfolgen zu diesen Spieler*innen. Die Zahlung wird im Spieler*innenkonto verbucht und auf offene Buchungen chronologisch angerechnet.</div>':'')+
+  (canReconcile?'<label class="btn pri block filebtn" style="margin-top:0">'+svgIcon(IC.upload)+' CSV-Datei auswählen<input type="file" accept=".csv,text/csv" onchange="onPaypalFile(this)"></label>':'<div class="warnbox">'+(selectedSession?'Lege zuerst Teilnehmer*innen für diese Buchung fest, bevor du den PayPal-Auszug abgleichst.':'Wähle oben eine Buchung aus, um den CSV-Auszug hochzuladen.')+'</div>')+
+   (UI.lastImport?'<div class="status">'+esc(UI.lastImport)+'</div>':'')+'</div>';
+  h+='<div class="seg"><button class="'+(!UI.showAllPay?'on':'')+'" onclick="UI.showAllPay=false;render()">Erkannt &amp; zugeordnet ('+matched.length+')</button><button class="'+(UI.showAllPay?'on':'')+'" onclick="UI.showAllPay=true;render()">Alle CSV-Zahlungen ('+all.length+')</button></div>';
+  if(UI.showAllPay&&all.length)h+='<button class="btn bad block" style="margin:0 0 12px" onclick="deleteAllPaypal()">Alle CSV-Zahlungen löschen</button>';
+  const L=UI.showAllPay?all:matched;
+  h+=L.length?L.map(p=>payCard(p,pl,participantIds)).join(''):(UI.showAllPay?'<div class="card muted">Noch keine CSV-Zahlungen importiert. Wähle oben einen PayPal-Auszug aus.</div>':'<div class="card muted">'+(selectedSession?'Noch keine sicher zugeordneten Zahlungen für die Teilnehmer*innen dieser Buchung. Im Reiter „Alle CSV-Zahlungen“ kannst du Zahlungen zuordnen.':'Wähle zuerst eine Buchung aus.')+'</div>');
+  if(selectedSession){
+    const balances=participantIds.map(pid=>{const b=B[pid];const charge=b&&b.charges.find(c=>c.session.id===selectedSession.id);return b&&charge?{player:b.player,charge}:null}).filter(Boolean);
+    h+='<div class="section">Offene Beträge für '+fmtDate(selectedSession.date)+'</div><div class="card">'+(balances.length?balances.map(({player,charge})=>'<div class="orow"><span>'+esc(player.name)+'</span><b>'+(charge.open>0.004?eur(charge.open)+' offen':'bezahlt')+'</b></div>').join(''):'<span class="muted">Für diese Buchung sind keine offenen Belastungen vorhanden.</span>')+'</div>';
+  }
+  h+='<details><summary>Manuelle Zahlung (Bar, Überweisung …)</summary><div class="fields" style="margin-top:12px">'+
+  fld('Spieler*in','<select id="mp-p"><option value="">– wählen –</option>'+pl.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')+'</select>')+
+   fld('Betrag (€)','<input type="number" inputmode="decimal" step="0.01" id="mp-a">')+
+  fld('Datum','<input type="date" lang="de" id="mp-d" value="'+todayISO()+'">')+
+   fld('Notiz','<input id="mp-n" placeholder="z.B. bar">')+
+   '<button class="btn pri block" style="margin-top:0" onclick="addManualPay()">Zahlung erfassen</button></div></details>';
+  return h}
+function assignPay(id,pid){const p=TK.payments.find(x=>x.id===id);if(pid==='__new'){const n=prompt('Name der neuen Spieler*in:',p.name);if(!n){render();return}const np={id:uid(),name:n,phone:'',email:p.email,aliases:[]};TK.players.push(np);pid=np.id}
+  p.playerId=pid||null;p.unsure=false;if(pid){const pl=playerById(pid);if(p.name&&norm(p.name)!==norm(pl.name))addAlias(pl,p.name);if(p.email)addAlias(pl,p.email)}save();render();if(pid)toast('Zugeordnet – wird künftig erkannt')}
+function deleteAllPaypal(){const count=TK.payments.filter(p=>p.source==='paypal').length;if(!count)return;
+  if(!confirm('Wirklich alle '+count+' importierten PayPal-CSV-Zahlungen löschen? Diese Aktion kann nicht rückgängig gemacht werden.'))return;
+  TK.payments=TK.payments.filter(p=>p.source!=='paypal');UI.lastImport='';save();render();toast(count+' PayPal-CSV-Zahlungen gelöscht')}
+function ignorePay(id,v){TK.payments.find(x=>x.id===id).ignored=v;save();render()}
+function delPay(id){if(!confirm('Zahlung löschen?'))return;TK.payments=TK.payments.filter(x=>x.id!==id);save();render()}
+function addManualPay(){const pid=document.getElementById('mp-p').value,a=num(document.getElementById('mp-a').value);if(!pid||!(a>0))return toast('Spieler*in und Betrag angeben');
+  TK.payments.push({id:uid(),txId:'m'+uid(),date:document.getElementById('mp-d').value||todayISO(),name:playerById(pid).name,email:'',amount:round2(a),note:document.getElementById('mp-n').value,source:'bar',playerId:pid,unsure:false,ignored:false});save();toast('Zahlung erfasst');render()}
+
+/* ================= Spieler*innen ================= */
+function addPlayer(){const v=i=>document.getElementById(i).value.trim();const n=v('pn-name');if(!n)return toast('Bitte Namen angeben');
+  if(TK.players.some(p=>norm(p.name)===norm(n))&&!confirm('Ein*e Spieler*in mit diesem Namen existiert schon. Trotzdem anlegen?'))return;
+  TK.players.push({id:uid(),name:n,phone:v('pn-phone'),email:v('pn-email'),aliases:parseAliases(v('pn-aliases'))});save();UI.showAddPlayer=false;toast(n+' hinzugefügt');render()}
+function updP(id,k,v,re){const p=playerById(id);if(!p)return;p[k]=v;save();if(re)render()}
+function delPlayer(id){const p=playerById(id);if(!p)return;if(!confirm(p.name+' löschen? Der*die Spieler*in wird aus allen Terminen entfernt.'))return;
+  TK.players=TK.players.filter(x=>x.id!==id);TK.sessions.forEach(s=>s.participants=s.participants.filter(x=>x!==id));TK.payments.forEach(x=>{if(x.playerId===id)x.playerId=null});UI.pid=null;save();render()}
+function viewPlayers(B){const pl=sortedPlayers();
+  let h='<button class="btn pri block" style="margin:0 0 14px" onclick="UI.showAddPlayer=!UI.showAddPlayer;render()">'+(UI.showAddPlayer?'Abbrechen':svgIcon(IC.plus)+' Spieler*in hinzufügen')+'</button>';
+  if(UI.showAddPlayer)h+='<div class="card"><div class="fields">'+fld('Name','<input id="pn-name" placeholder="Vor- und Nachname">')+fld('Handy (optional)','<input id="pn-phone" type="tel" placeholder="0151 …">')+fld('PayPal-E-Mail (optional)','<input id="pn-email" type="email">')+fld('Alternative Namen (kommagetrennt, helfen bei der Zuordnung)','<input id="pn-aliases" placeholder="z. B. Spitzname, Kurzname">')+'</div><button class="btn pri block" onclick="addPlayer()">Speichern</button></div>';
+  if(!pl.length)return h+'<div class="card muted">Noch keine Spieler*innen.</div>';
+  pl.forEach(p=>{const b=B[p.id],isOpen=UI.pid===p.id;
+    h+='<div class="card pcard"><button class="prow" onclick="UI.pid='+(isOpen?'null':"'"+p.id+"'")+';render()"><span><b>'+esc(p.name)+'</b></span><span>'+saldoHTML(b)+'</span></button>';
+    if(isOpen){const id=p.id;
+      h+='<div class="fields">'+fld('Name','<input value="'+esc(p.name)+'" onchange="updP(\''+id+'\',\'name\',this.value,1)">')+
+       fld('Handy','<input type="tel" value="'+esc(p.phone)+'" onchange="updP(\''+id+'\',\'phone\',this.value,1)">')+
+       fld('PayPal-E-Mail','<input type="email" value="'+esc(p.email)+'" onchange="updP(\''+id+'\',\'email\',this.value,1)">')+
+      fld('Alternative Namen','<input value="'+esc((p.aliases||[]).join(', '))+'" onchange="updP(\''+id+'\',\'aliases\',parseAliases(this.value),0)">')+
+      '</div>';
+      h+='<div class="section" style="margin-top:14px">Belastungen</div>'+(b.charges.length?b.charges.map(c=>'<div class="crow"><span>'+fmtDate(c.session.date)+' · '+eur(c.amount)+'</span>'+chargeBadge(c)+'</div>').join(''):'<div class="muted">keine</div>');
+      h+='<div class="section">Zahlungen (gesamt '+eur(b.paid)+')</div>'+(b.payments.length?b.payments.map(x=>'<div class="crow"><span>'+fmtDate(x.date)+' · '+esc(x.name)+'</span><span>'+eur(x.amount)+'</span></div>').join(''):'<div class="muted">keine</div>');
+      h+='<button class="btn bad block" onclick="delPlayer(\''+id+'\')">Spieler*in löschen</button>'}
+    h+='</div>'});
+  return h}
+
+/* ================= Erinnerungen ================= */
+function fillReminderTemplate(template,data){return String(template||'').replace(/\{([A-Za-z]+)\}/g,(match,key)=>Object.prototype.hasOwnProperty.call(data,key)?data[key]:match)}
+function reminderCharges(b,onlyOd,sid){return b.charges.filter(c=>c.open>0.004&&(!onlyOd||c.overdue)&&(!sid||c.session.id===sid))}
+function buildMsg(b,onlyOd,sid){const items=reminderCharges(b,onlyOd,sid);const amt=sum(items.map(c=>c.open));
+  const ter=items.map(c=>fmtDate(c.session.date)+(c.paid>0?' (Rest '+eur(c.open)+')':'')).join(', '),link=payLink(amt);
+  const msg=fillReminderTemplate(TK.settings.reminderIndividual,{Vorname:b.player.name.split(' ')[0],Termine:ter,Betrag:eur(amt),PayPal:payTarget(),Link:link?' Direkt-Link: '+link:''});
+  return{amt,text:msg}}
+function viewRemind(B){const od=UI.onlyOverdue,allBalances=Object.values(B),sessionMap=new Map();
+  allBalances.forEach(b=>b.charges.filter(c=>c.open>0.004).forEach(c=>sessionMap.set(c.session.id,c.session)));
+  const sessions=[...sessionMap.values()].sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time));
+  if(!sessions.some(s=>s.id===UI.reminderSid))UI.reminderSid=sessions[0]?sessions[0].id:'__all';
+  const sid=UI.reminderSid==='__all'?'':UI.reminderSid;
+  const L=allBalances.map(b=>({...b,reminderOpen:sum(reminderCharges(b,od,sid).map(c=>c.open))})).filter(b=>b.reminderOpen>0.004).sort((a,b)=>b.reminderOpen-a.reminderOpen);
+  let h='<label class="check" style="margin:0 0 12px"><input type="checkbox" '+(od?'checked':'')+' onchange="UI.onlyOverdue=this.checked;render()"> nur überfällige Beträge</label>';
+  h+='<label class="fld"><span>Buchung auswählen</span><select onchange="UI.reminderSid=this.value;render()"><option value="__all" '+(!sid?'selected':'')+'>Alle Buchungen</option>'+sessions.map(s=>'<option value="'+s.id+'" '+(s.id===sid?'selected':'')+'>'+fmtDate(s.date)+' · '+esc(s.time||'')+(s.location?' · '+esc(s.location):'')+'</option>').join('')+'</select></label>';
+  if(!L.length)return h+'<div class="card muted">Niemand zu erinnern.</div>';
+  const gl=L.map(b=>'• '+b.player.name+': '+eur(b.reminderOpen)).join('\n');
+  const bookingDate=sid&&sessionMap.has(sid)?fmtDate(sessionMap.get(sid).date):'Alle Buchungen';
+  const gm=fillReminderTemplate(TK.settings.reminderGroup,{Datum:bookingDate,Liste:gl,PayPal:payTarget()});
+  h+='<div class="section">Sammelnachricht</div><details open><summary>Sammelnachricht</summary><div style="margin-top:12px"><textarea id="rm-group">'+esc(gm)+'</textarea><div class="btnrow" style="margin-top:8px"><button class="btn wa block" style="margin-top:0" onclick="openWA(\'\',document.getElementById(\'rm-group\').value)">In WhatsApp teilen</button><button class="btn sec block" style="margin-top:0" onclick="copyText(document.getElementById(\'rm-group\').value)">'+svgIcon(IC.copy)+' Kopieren</button></div></div></details>';
+  h+='<div class="section">Einzelnachrichten</div>';
+  L.forEach(b=>{const m=buildMsg(b,od,sid),p=b.player;
+    h+='<details><summary>'+esc(p.name)+' · <span class="neg">'+eur(m.amt)+'</span></summary><div style="margin-top:12px"><div class="muted small">zuletzt erinnert: '+(p.lastReminded?fmtDate(p.lastReminded):'nie')+(p.phone?'':' · keine Handynummer')+'</div>'+
+     '<textarea id="rm-'+p.id+'" style="margin-top:8px;min-height:100px">'+esc(m.text)+'</textarea>'+
+     '<div class="btnrow"><button class="btn wa block" style="margin-top:0" onclick="sendRem(\''+p.id+'\')">WhatsApp senden</button>'+
+    '<div class="row2"><button class="btn sec" onclick="copyText(document.getElementById(\'rm-'+p.id+'\').value);markRem(\''+p.id+'\')">'+svgIcon(IC.copy)+' Kopieren</button><button class="btn sec" onclick="markRem(\''+p.id+'\',1)">'+svgIcon(IC.check)+' Als erinnert</button></div></div></div></details>'});
+  return h}
+function sendRem(pid){const p=playerById(pid);openWA(p.phone,document.getElementById('rm-'+pid).value);markRem(pid)}
+function markRem(pid,re){playerById(pid).lastReminded=todayISO();save();if(re)render()}
+
+/* ================= Einstellungen ================= */
+function viewSettings(){const s=TK.settings,f=(k,l,ty,ex)=>fld(l,'<input type="'+(ty||'text')+'" value="'+esc(s[k])+'" onchange="setS(\''+k+'\',this.value)" '+(ex||'')+'>');
+  return'<details open><summary>Allgemein</summary><div class="fields" style="margin-top:12px">'+f('teamName','Teamname')+f('paypalEmail','PayPal-E-Mail (Empfänger*in)','email')+f('paypalMe','paypal.me-Name (für Direkt-Links)','text','placeholder="z.B. maxmuster"')+f('cc','Ländervorwahl','text','inputmode="numeric"')+
+   f('dueDays','Zahlungsziel in Tagen nach Termin','number','inputmode="numeric"')+
+   f('defLocation','Standard-Ort')+f('defTime','Standard-Uhrzeit','time')+f('defCost','Standard-Platzkosten (€)','number','step="0.01" inputmode="decimal"')+'</div></details>'+
+    '<details><summary>Texte für Erinnerungen</summary><div style="margin-top:12px"><div class="muted">Platzhalter: Einzel: {Vorname}, {Termine}, {Betrag}, {PayPal}, {Link}. Sammelnachricht: {Datum}, {Liste}, {PayPal}.</div><div class="fields" style="margin-top:12px">'+
+    fld('Einzelnachricht','<textarea onchange="setS(\'reminderIndividual\',this.value)">'+esc(s.reminderIndividual)+'</textarea>')+
+    fld('Sammelnachricht','<textarea onchange="setS(\'reminderGroup\',this.value)">'+esc(s.reminderGroup)+'</textarea>')+'</div></div></details>'+
+   '<details><summary>Daten & Backup</summary><div style="margin-top:12px"><div class="warnbox">Alle Daten liegen nur in <b>diesem Browser</b>. Regelmäßig ein Backup speichern – besonders vor einem Gerätewechsel.</div>'+
+  '<div class="btnrow"><button class="btn pri block" style="margin-top:0" onclick="exportData()">'+svgIcon(IC.download)+' Backup herunterladen</button><label class="btn sec block filebtn" style="margin-top:0">'+svgIcon(IC.upload)+' Backup wiederherstellen<input type="file" accept=".json" onchange="readFile(this,importData)"></label>'+
+  '<button class="btn sec block" style="margin-top:0" onclick="exportCSV()">Offene Beträge als CSV</button><button class="btn bad block" style="margin-top:0" onclick="resetAll()">Alle Daten löschen</button></div>'+
+   '<p class="muted small" style="margin-top:12px">Letztes Backup: '+(s.lastExport?fmtDate(s.lastExport):'nie')+'</p></div></details>'+
+   '<details><summary>Als App nutzen</summary><div class="muted" style="margin-top:12px">iPhone: Safari → Teilen → <b>Zum Home-Bildschirm</b>. Android: Chrome → ⋮ → <b>Zum Startbildschirm hinzufügen</b>.</div></details>'}
+function setS(k,v){TK.settings[k]=['dueDays','defCost'].includes(k)?num(v):v;save();render()}
+function exportData(){TK.settings.lastExport=todayISO();save();download('teamkasse-backup-'+todayISO()+'.json',JSON.stringify(TK,null,1),'application/json');render()}
+function importData(t){try{const d=JSON.parse(t);if(!d.players||!d.sessions)throw 0;if(!confirm('Aktuelle Daten durch das Backup ersetzen?'))return;const x=defaults();TK=Object.assign({},x,d,{settings:Object.assign({},x.settings,d.settings||{})});save();go('home');toast('Backup wiederhergestellt')}catch(e){alert('Ungültige Backup-Datei')}}
+function exportCSV(){const B=compute();const rows=[['Name','Belastet','Bezahlt','Offen','Überfällig']].concat(Object.values(B).map(b=>[b.player.name,b.total,b.paid,b.open,b.overdue].map(v=>typeof v==='number'?v.toFixed(2).replace('.',','):v)));
+  download('offene-betraege-'+todayISO()+'.csv','\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv')}
+function resetAll(){if(!confirm('Wirklich ALLE Daten löschen? (Vorher Backup machen!)'))return;TK=defaults();save();UI.imp=null;go('home')}
+try{render()}catch(e){window.onerror(e.message,'',e.lineNumber||'?',0)}
+</script>
+</body>
+</html>
